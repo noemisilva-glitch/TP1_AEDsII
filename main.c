@@ -6,12 +6,14 @@
 */
 
 #include <stdlib.h>
+#include <string.h>
 
 #include "ordenacao_busca.h"
 #include "lista.h"
 #include "particoes.h"
 #include "intercalacao.h"
 #include "arvore_binaria.h"
+#include "arvore_b_mais.h"
 
 int menu(){
     int op;
@@ -236,10 +238,89 @@ int main(){
                 }else printf("Base de dados inexistente para ser ordenada, crie utilizando a opcao 1 do menu!!!\n");
                 break;
             case (12):
-                printf("Metodo a ser implementado na parte II do trabalho.\n");
-                if(crioubase==1){
-                    ;//criar_arvore_B+();
-                }else printf("Base de dados inexistente para ser ordenada, crie utilizando a opcao 1 do menu!!!\n");
+                if (crioubase == 1) {
+                    TArvoreBMais *arvBMais = bmais_criar(
+                        "ArvoreBMaisMeta.dat",
+                        "ArvoreBMaisIndice.dat",
+                        "ArvoreBMaisDados.dat"
+                    );
+                    if (arvBMais == NULL) {
+                        printf("Erro ao criar a Arvore B+.\n");
+                        break;
+                    }
+
+                    bmais_criar_da_base(arvBMais, arq, nFunc);
+                    bmais_imprimir(arvBMais);
+
+                    int opB = 0;
+                    char nome_busca[TAM_NOME];
+                    while (opB != -1) {
+                        printf("\n--- SUBMENU ARVORE B+ ---\n");
+                        printf("1 - Imprimir Arvore B+\n");
+                        printf("2 - Buscar funcionario por nome\n");
+                        printf("3 - Inserir novo funcionario\n");
+                        printf("4 - Remover funcionario por nome\n");
+                        printf("-1 - Voltar ao menu principal\n: ");
+                        scanf("%d", &opB);
+                        getchar(); // consome o '\n' do buffer
+
+                        if (opB == 1) {
+                            bmais_imprimir(arvBMais);
+                        } else if (opB == 2) {
+                            printf("Informe o nome do funcionario: ");
+                            fgets(nome_busca, TAM_NOME, stdin);
+                            nome_busca[strcspn(nome_busca, "\r\n")] = 0;
+
+                            TFunc *encontrado = bmais_buscar(arvBMais, nome_busca);
+                            if (encontrado != NULL) {
+                                printf("Funcionario encontrado:\n");
+                                imprime_funcionario(encontrado);
+                                free(encontrado);
+                            } else {
+                                printf("Funcionario '%s' nao encontrado.\n", nome_busca);
+                            }
+                        } else if (opB == 3) {
+                            int cod;
+                            char cpf[15], data[11];
+                            double sal;
+                            printf("Codigo: ");
+                            scanf("%d", &cod);
+                            getchar();
+                            printf("Nome: ");
+                            fgets(nome_busca, TAM_NOME, stdin);
+                            nome_busca[strcspn(nome_busca, "\r\n")] = 0;
+                            printf("CPF: ");
+                            scanf("%14s", cpf);
+                            printf("Data de nascimento: ");
+                            scanf("%10s", data);
+                            printf("Salario: ");
+                            scanf("%lf", &sal);
+
+                            TFunc *novo = funcionario(cod, nome_busca, cpf, data, sal);
+                            if (bmais_inserir(arvBMais, novo))
+                                printf("Funcionario inserido com sucesso!\n");
+                            else
+                                printf("Erro: ja existe um registro com esse nome.\n");
+                            free(novo);
+                            bmais_imprimir(arvBMais);
+                        } else if (opB == 4) {
+                            printf("Informe o nome do funcionario a remover: ");
+                            fgets(nome_busca, TAM_NOME, stdin);
+                            nome_busca[strcspn(nome_busca, "\r\n")] = 0;
+
+                            if (bmais_remover(arvBMais, nome_busca)) {
+                                printf("Funcionario removido com sucesso!\n");
+                                bmais_imprimir(arvBMais);
+                            } else {
+                                printf("Funcionario '%s' nao encontrado.\n", nome_busca);
+                            }
+                        }
+                    }
+
+                    bmais_fechar(arvBMais);
+                } else {
+                    printf("Base de dados inexistente, crie utilizando a opcao 1 do menu!!!\n");
+                }
                 break;
             default:
                 printf("\nOpcao invalida!");
